@@ -27,14 +27,21 @@ export class MainMenu {
   }
 
   #syncUnlockedLevels() {
-    if (localStorage.getItem("shadowJumper_level2Unlocked") !== "true") return;
-    const level2Card = this.root.querySelector(".level-card:nth-child(2)");
-    if (!level2Card) return;
-    level2Card.disabled = false;
-    level2Card.classList.remove("level-locked");
-    level2Card.classList.add("level-unlocked");
-    const tag = level2Card.querySelector(".level-tag");
-    if (tag) tag.textContent = "Unlocked";
+    const unlocks = [
+      { key: "shadowJumper_level2Unlocked", index: 2 },
+      { key: "shadowJumper_level3Unlocked", index: 3 },
+    ];
+    for (const { key, index } of unlocks) {
+      if (localStorage.getItem(key) !== "true") continue;
+      const card = this.root.querySelector(`.level-card:nth-child(${index})`);
+      if (!card) continue;
+      card.disabled = false;
+      card.classList.remove("level-locked");
+      card.classList.add("level-unlocked");
+      card.dataset.level = String(index);
+      const tag = card.querySelector(".level-tag");
+      if (tag) tag.textContent = "Unlocked";
+    }
   }
 
   #spawnParticles(count) {

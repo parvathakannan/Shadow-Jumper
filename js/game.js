@@ -42,6 +42,28 @@ const LEVEL_DATA = {
     ],
     prompt: "Level 2: Abandoned Shadow Temple — ride moving platforms & unlock the gate!",
   },
+  3: {
+    theme: "temple",
+    platforms: [
+      { x: 0, y: 810, width: 260, height: 90 },
+      { x: 420, y: 700, width: 130, height: 22 },
+      { x: 740, y: 610, width: 160, height: 22 },
+      { x: 1120, y: 400, width: 140, height: 22 },
+      { x: 1350, y: 565, width: 450, height: 335 },
+      { x: 800, y: 470, width: 130, height: 22 },
+    ],
+    movingPlatforms: [
+      { x: 270, y: 750, width: 120, height: 20, axis: "y", base: 720, range: 70, speed: 2.2 },
+      { x: 560, y: 640, width: 120, height: 20, axis: "x", base: 610, range: 85, speed: 2.4 },
+      { x: 960, y: 510, width: 120, height: 20, axis: "y", base: 490, range: 95, speed: 2.5 },
+    ],
+    hazards: [
+      { x: 770, y: 592, width: 44, height: 18 },
+      { x: 1400, y: 547, width: 44, height: 18 },
+      { x: 1520, y: 547, width: 44, height: 18 },
+    ],
+    prompt: "Level 3: Eclipse Citadel — master moving platforms & shadow puzzles!",
+  },
 };
 
 const spawn = { x: 80, y: 690 };
@@ -218,9 +240,14 @@ export class Game {
         window.dispatchEvent(new CustomEvent("levelUnlocked"));
         this.statusElement.textContent = "Level 1 Complete! Level 2 Unlocked!";
         this.showResult("Level 1 Complete!", `Final Score: ${this.score} · Level 2 (Obsidian Spire) Unlocked!`);
+      } else if (this.currentLevel === 2) {
+        localStorage.setItem("shadowJumper_level3Unlocked", "true");
+        window.dispatchEvent(new CustomEvent("levelUnlocked"));
+        this.statusElement.textContent = "Level 2 Victory! Level 3 Unlocked!";
+        this.showResult("Level 2 Victory!", `Final Score: ${this.score} · Level 3 (Eclipse Citadel) Unlocked!`);
       } else {
-        this.statusElement.textContent = "Level 2 Victory! You conquered the Shadow Temple!";
-        this.showResult("Level 2 Victory!", `Final Score: ${this.score} · Shadow Temple Conquered!`);
+        this.statusElement.textContent = "Level 3 Victory! You conquered Shadow Jumper!";
+        this.showResult("Eclipse Citadel Conquered!", `Final Score: ${this.score} · All Levels Mastered!`);
       }
     }
 
