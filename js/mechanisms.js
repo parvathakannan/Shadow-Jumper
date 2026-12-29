@@ -31,6 +31,16 @@ export class MechanismSystem {
         activated: false,
         targetId: "door-1",
       },
+      {
+        id: "sw-aux",
+        x: 1380,
+        y: 543,
+        width: 34,
+        height: 22,
+        latch: true,
+        activated: false,
+        targetId: "door-2",
+      },
     ];
 
     this.connectedPlatforms = [
@@ -48,6 +58,14 @@ export class MechanismSystem {
       {
         id: "door-1",
         x: 1490,
+        y: 435,
+        width: 26,
+        height: 130,
+        open: false,
+      },
+      {
+        id: "door-2",
+        x: 1580,
         y: 435,
         width: 26,
         height: 130,

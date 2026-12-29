@@ -52,6 +52,7 @@ export class Game {
     this.input = input;
     this.statusElement = statusElement;
     this.hudScore = document.querySelector("#hud-score");
+    this.hudEnergy = document.querySelector("#hud-energy");
     this.hudTimer = document.querySelector("#hud-timer");
     this.hudProgress = document.querySelector("#hud-progress");
     this.resultOverlay = document.querySelector("#result-overlay");
@@ -88,6 +89,7 @@ export class Game {
     this.cameraX = 0;
     this.paused = false;
     this.controllingShadow = false;
+    this.shadowEnergy = 100;
     this.elapsedTime = 0;
     this.score = 0;
     this.scoredSwitches = new Set();
@@ -129,10 +131,24 @@ export class Game {
     if (!this.levelComplete) this.elapsedTime += dt;
 
     if (this.input.consumeShadow()) {
-      this.controllingShadow = !this.controllingShadow;
-      this.statusElement.textContent = this.controllingShadow
-        ? "Controlling Shadow — activate the distant switch!"
-        : "Controlling Jumper — cross the bridge!";
+      if (!this.controllingShadow && this.shadowEnergy < 10) {
+        this.statusElement.textContent = "Low Shadow Energy — wait to recharge!";
+      } else {
+        this.controllingShadow = !this.controllingShadow;
+        this.statusElement.textContent = this.controllingShadow
+          ? "Controlling Shadow — watch your Shadow Energy!"
+          : "Controlling Jumper — Shadow Energy recharging";
+      }
+    }
+
+    if (this.controllingShadow) {
+      this.shadowEnergy = Math.max(0, this.shadowEnergy - 22 * dt);
+      if (this.shadowEnergy <= 0) {
+        this.controllingShadow = false;
+        this.statusElement.textContent = "Shadow Energy depleted! Returned to Jumper.";
+      }
+    } else {
+      this.shadowEnergy = Math.min(100, this.shadowEnergy + 16 * dt);
     }
 
     const level = LEVEL_DATA[this.currentLevel];
@@ -224,6 +240,7 @@ export class Game {
 
   updateHud() {
     if (this.hudScore) this.hudScore.textContent = `Score: ${this.score}`;
+    if (this.hudEnergy) this.hudEnergy.textContent = `Energy: ${Math.round(this.shadowEnergy)}%`;
     if (this.hudTimer) {
       const total = Math.floor(this.elapsedTime);
       const mins = String(Math.floor(total / 60)).padStart(2, "0");
