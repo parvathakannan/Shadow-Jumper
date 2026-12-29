@@ -226,6 +226,7 @@ export class Game {
       this.player.update(this.input, activePlatforms, dt);
     }
 
+    this.shadow.isShadow = true;
     this.mechanisms.update([this.player, this.shadow]);
 
     for (const sw of this.mechanisms.switches) {

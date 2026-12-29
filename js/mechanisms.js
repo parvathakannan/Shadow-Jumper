@@ -38,8 +38,20 @@ export class MechanismSystem {
         width: 34,
         height: 22,
         latch: true,
+        shadowOnly: true,
         activated: false,
         targetId: "door-2",
+      },
+      {
+        id: "sw-sync-a",
+        x: 450,
+        y: 568,
+        width: 34,
+        height: 22,
+        latch: false,
+        syncGroup: "sync-1",
+        activated: false,
+        targetId: "door-1",
       },
     ];
 
@@ -76,7 +88,10 @@ export class MechanismSystem {
 
   update(entities) {
     for (const sw of this.switches) {
-      const pressed = entities.some((entity) => overlaps(entity, sw));
+      const pressed = entities.some((entity) => {
+        if (sw.shadowOnly && !entity.isShadow) return false;
+        return overlaps(entity, sw);
+      });
       if (sw.latch) {
         if (pressed) sw.activated = true;
       } else {
