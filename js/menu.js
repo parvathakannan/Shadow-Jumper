@@ -2,16 +2,18 @@
  * Manages the Phase 2 animated main menu, sub-panels, and sound toggle.
  */
 export class MainMenu {
-  constructor({ onPlay, onReturnToMenu }) {
+  constructor({ onPlay, onReturnToMenu, sound }) {
     this.onPlay = onPlay;
     this.onReturnToMenu = onReturnToMenu;
+    this.sound = sound;
     this.soundEnabled = true;
     this.audioCtx = null;
 
     this.root = document.querySelector("#main-menu");
     this.home = document.querySelector("#menu-home");
     this.menuButton = document.querySelector("#menu-button");
-    this.soundButton = document.querySelector("#btn-sound");
+    this.musicButton = document.querySelector("#btn-music");
+    this.sfxButton = document.querySelector("#btn-sfx");
     this.particlesContainer = document.querySelector("#menu-particles");
 
     this.panels = {
@@ -110,10 +112,20 @@ export class MainMenu {
     document.querySelector("#btn-instructions").addEventListener("click", () => this.#showPanel("instructions"));
     document.querySelector("#btn-exit").addEventListener("click", () => this.#showPanel("exit"));
 
-    this.soundButton.addEventListener("click", () => {
-      this.soundEnabled = !this.soundEnabled;
-      this.soundButton.textContent = `Sound: ${this.soundEnabled ? "ON" : "OFF"}`;
-      this.soundButton.setAttribute("aria-pressed", String(this.soundEnabled));
+    this.musicButton?.addEventListener("click", () => {
+      const next = !this.sound.musicEnabled;
+      this.sound.setMusic(next);
+      this.musicButton.textContent = `Music: ${next ? "ON" : "OFF"}`;
+      this.musicButton.setAttribute("aria-pressed", String(next));
+      this.#playClick();
+    });
+
+    this.sfxButton?.addEventListener("click", () => {
+      const next = !this.sound.sfxEnabled;
+      this.sound.setSfx(next);
+      this.soundEnabled = next;
+      this.sfxButton.textContent = `SFX: ${next ? "ON" : "OFF"}`;
+      this.sfxButton.setAttribute("aria-pressed", String(next));
       this.#playClick();
     });
 

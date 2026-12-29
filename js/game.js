@@ -117,11 +117,12 @@ const LEVEL_DATA = {
 const spawn = { x: 80, y: 690 };
 
 export class Game {
-  constructor(canvas, input, statusElement) {
+  constructor(canvas, input, statusElement, sound = null) {
     this.canvas = canvas;
     this.ctx = canvas.getContext("2d");
     this.input = input;
     this.statusElement = statusElement;
+    this.sound = sound;
     this.hudScore = document.querySelector("#hud-score");
     this.hudEnergy = document.querySelector("#hud-energy");
     this.hudTimer = document.querySelector("#hud-timer");
@@ -245,10 +246,14 @@ export class Game {
       ...this.hazards.getSolidSurfaces(),
     ];
 
+    const wasOnGround = this.player.onGround;
     if (this.controllingShadow) {
       this.shadow.updateControlled(this.input, activePlatforms, dt);
     } else {
       this.player.update(this.input, activePlatforms, dt);
+      if (wasOnGround && !this.player.onGround && this.player.vy < 0) {
+        this.sound?.playJump();
+      }
     }
 
     this.shadow.isShadow = true;
@@ -263,6 +268,7 @@ export class Game {
 
     if (this.player.isFallen() || this.hazards.hitsPlayer(this.player) || level.hazards.some((h) => this.player.x < h.x + h.width && this.player.x + this.player.width > h.x && this.player.y < h.y + h.height && this.player.y + this.player.height > h.y)) {
       this.deaths += 1;
+      this.sound?.playHazard();
       if (this.deaths >= 3) {
         this.gameOver = true;
         this.showResult("Defeated", `You lost all 3 lives. Score: ${this.score}`);
@@ -293,6 +299,7 @@ export class Game {
 
     if (this.player.x > CONFIG.worldWidth - 260 && !this.levelComplete) {
       this.levelComplete = true;
+      this.sound?.playVictory();
       this.score += Math.max(100, 500 - Math.floor(this.elapsedTime * 5) - this.deaths * 50);
       if (this.currentLevel === 1) {
         localStorage.setItem("shadowJumper_level2Unlocked", "true");
