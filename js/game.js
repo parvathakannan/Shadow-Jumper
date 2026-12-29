@@ -80,21 +80,26 @@ export class Game {
   }
 
   restart(resetDeaths = true) {
-    if (resetDeaths) this.deaths = 0;
+    if (resetDeaths) {
+      this.deaths = 0;
+      this.checkpoint = { ...spawn };
+      this.checkpointReached = false;
+      this.score = 0;
+      this.scoredSwitches = new Set();
+      this.elapsedTime = 0;
+    }
+    const respawnPos = this.checkpoint || spawn;
     if (!this.player) {
-      this.player = new Character(spawn.x, spawn.y);
+      this.player = new Character(respawnPos.x, respawnPos.y);
       this.shadow = new ShadowCharacter(700, 620);
     } else {
-      this.player.reset(spawn.x, spawn.y);
+      this.player.reset(respawnPos.x, respawnPos.y);
       this.shadow.reset();
     }
     this.cameraX = 0;
     this.paused = false;
     this.controllingShadow = false;
     this.shadowEnergy = 100;
-    this.elapsedTime = 0;
-    this.score = 0;
-    this.scoredSwitches = new Set();
     this.levelComplete = false;
     this.gameOver = false;
     if (this.resultOverlay) this.resultOverlay.hidden = true;
@@ -196,13 +201,27 @@ export class Game {
       }
     }
 
+    // Checkpoint tracking
+    const cp = { x: 760, y: 615, width: 26, height: 55 };
+    if (!this.checkpointReached && this.player.x + this.player.width > cp.x && this.player.x < cp.x + cp.width && this.player.y + this.player.height > cp.y) {
+      this.checkpointReached = true;
+      this.checkpoint = { x: cp.x, y: cp.y - 10 };
+      this.score += 50;
+      this.statusElement.textContent = "Checkpoint reached! (+50 pts)";
+    }
+
     if (this.player.x > CONFIG.worldWidth - 260 && !this.levelComplete) {
       this.levelComplete = true;
       this.score += Math.max(100, 500 - Math.floor(this.elapsedTime * 5) - this.deaths * 50);
-      localStorage.setItem("shadowJumper_level2Unlocked", "true");
-      window.dispatchEvent(new CustomEvent("levelUnlocked"));
-      this.statusElement.textContent = "Level 1 Complete! Level 2 Unlocked!";
-      this.showResult("Level 1 Complete!", `Final Score: ${this.score} · Level 2 (Obsidian Spire) Unlocked!`);
+      if (this.currentLevel === 1) {
+        localStorage.setItem("shadowJumper_level2Unlocked", "true");
+        window.dispatchEvent(new CustomEvent("levelUnlocked"));
+        this.statusElement.textContent = "Level 1 Complete! Level 2 Unlocked!";
+        this.showResult("Level 1 Complete!", `Final Score: ${this.score} · Level 2 (Obsidian Spire) Unlocked!`);
+      } else {
+        this.statusElement.textContent = "Level 2 Victory! You conquered the Shadow Temple!";
+        this.showResult("Level 2 Victory!", `Final Score: ${this.score} · Shadow Temple Conquered!`);
+      }
     }
 
     this.updateHud();
@@ -230,6 +249,7 @@ export class Game {
     this.drawHazards(ctx, level.hazards);
     this.mechanisms.draw(ctx, this.renderer);
     this.hazards.draw(ctx, this.renderer);
+    this.drawCheckpoint(ctx);
     this.renderer.drawParticles(ctx);
     this.renderer.drawGoal(ctx);
     this.shadow.draw(ctx);
@@ -258,6 +278,22 @@ export class Game {
       const pct = Math.min(100, Math.max(0, Math.round((this.player.x / (CONFIG.worldWidth - 260)) * 100)));
       this.hudProgress.textContent = `Progress: ${pct}%`;
     }
+  }
+
+  drawCheckpoint(ctx) {
+    ctx.save();
+    const color = this.checkpointReached ? "#34d399" : "#38bdf8";
+    ctx.fillStyle = color;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 14;
+    ctx.fillRect(768, 615, 6, 55);
+    ctx.beginPath();
+    ctx.moveTo(774, 617);
+    ctx.lineTo(796, 627);
+    ctx.lineTo(774, 637);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
   }
 
   drawHazards(ctx, hazards) {
