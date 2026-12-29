@@ -11,7 +11,7 @@
   <main class="game-shell">
     <header class="game-header">
       <div>
-        <p class="eyebrow">Phase 9</p>
+        <p class="eyebrow">Phase 10</p>
         <h1>Shadow Jumper</h1>
       </div>
       <div class="header-actions">
@@ -29,6 +29,18 @@
         <span id="hud-score">Score: 0</span>
         <span id="hud-timer">Time: 00:00</span>
         <span id="hud-progress">Progress: 0%</span>
+      </div>
+
+      <div id="result-overlay" class="result-overlay" hidden>
+        <div class="menu-panel result-card">
+          <p id="result-eyebrow" class="menu-eyebrow">Level 1</p>
+          <h3 id="result-title" class="panel-title">Level Complete!</h3>
+          <p id="result-summary" class="panel-text"></p>
+          <div class="result-actions">
+            <button id="result-restart" class="menu-btn menu-btn-primary" type="button">Play Again</button>
+            <button id="result-menu" class="menu-btn" type="button">Main Menu</button>
+          </div>
+        </div>
       </div>
 
       <div id="main-menu" class="main-menu" role="dialog" aria-label="Main Menu">

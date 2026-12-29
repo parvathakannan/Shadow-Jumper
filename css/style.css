@@ -490,3 +490,30 @@ kbd {
   background: rgba(7, 9, 18, 0.78);
   backdrop-filter: blur(4px);
 }
+
+/* Phase 10: Win / Lose Overlay */
+.result-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(5, 7, 15, 0.78);
+  backdrop-filter: blur(6px);
+  animation: menuFadeIn 0.35s ease-out;
+}
+
+.result-overlay[hidden] {
+  display: none;
+}
+
+.result-card {
+  border-color: rgba(56, 189, 248, 0.45);
+  box-shadow: 0 0 40px rgba(56, 189, 248, 0.22);
+}
+
+.result-actions {
+  display: grid;
+  gap: 10px;
+}

@@ -22,6 +22,19 @@ export class MainMenu {
 
     this.#spawnParticles(22);
     this.#bindEvents();
+    this.#syncUnlockedLevels();
+    window.addEventListener("levelUnlocked", () => this.#syncUnlockedLevels());
+  }
+
+  #syncUnlockedLevels() {
+    if (localStorage.getItem("shadowJumper_level2Unlocked") !== "true") return;
+    const level2Card = this.root.querySelector(".level-card:nth-child(2)");
+    if (!level2Card) return;
+    level2Card.disabled = false;
+    level2Card.classList.remove("level-locked");
+    level2Card.classList.add("level-unlocked");
+    const tag = level2Card.querySelector(".level-tag");
+    if (tag) tag.textContent = "Unlocked";
   }
 
   #spawnParticles(count) {

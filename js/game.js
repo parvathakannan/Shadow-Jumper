@@ -30,6 +30,14 @@ export class Game {
     this.hudScore = document.querySelector("#hud-score");
     this.hudTimer = document.querySelector("#hud-timer");
     this.hudProgress = document.querySelector("#hud-progress");
+    this.resultOverlay = document.querySelector("#result-overlay");
+    this.resultTitle = document.querySelector("#result-title");
+    this.resultSummary = document.querySelector("#result-summary");
+    document.querySelector("#result-restart")?.addEventListener("click", () => this.restart());
+    document.querySelector("#result-menu")?.addEventListener("click", () => {
+      this.restart();
+      document.querySelector("#menu-button")?.click();
+    });
     this.cameraX = 0;
     this.renderer = new WorldRenderer();
     this.mechanisms = new MechanismSystem();
@@ -54,6 +62,8 @@ export class Game {
     this.score = 0;
     this.scoredSwitches = new Set();
     this.levelComplete = false;
+    this.gameOver = false;
+    if (this.resultOverlay) this.resultOverlay.hidden = true;
     this.mechanisms.reset();
     this.updateHud();
     this.statusElement.textContent = "Step 1: Move with A/D & Space. Press E to control your Shadow!";
@@ -79,7 +89,7 @@ export class Game {
       this.paused = !this.paused;
       this.statusElement.textContent = this.paused ? "Paused" : "Resumed";
     }
-    if (this.paused) return;
+    if (this.paused || this.levelComplete || this.gameOver) return;
 
     this.renderer.update(dt);
     if (this.input.consumeRestart()) this.restart();
@@ -109,20 +119,24 @@ export class Game {
       }
     }
 
-    if (this.player.isFallen()) {
+    if (this.player.isFallen() || hazards.some((h) => this.player.x < h.x + h.width && this.player.x + this.player.width > h.x && this.player.y < h.y + h.height && this.player.y + this.player.height > h.y)) {
       this.deaths += 1;
-      this.restart(false);
-      this.statusElement.textContent = `Fell — attempt ${this.deaths + 1}`;
-    } else if (hazards.some((h) => this.player.x < h.x + h.width && this.player.x + this.player.width > h.x && this.player.y < h.y + h.height && this.player.y + this.player.height > h.y)) {
-      this.deaths += 1;
-      this.restart(false);
-      this.statusElement.textContent = `Hit Shadow Spikes — attempt ${this.deaths + 1}`;
+      if (this.deaths >= 3) {
+        this.gameOver = true;
+        this.showResult("Defeated", `You lost all 3 lives. Score: ${this.score}`);
+      } else {
+        this.restart(false);
+        this.statusElement.textContent = `Lives left: ${3 - this.deaths}`;
+      }
     }
 
     if (this.player.x > CONFIG.worldWidth - 260 && !this.levelComplete) {
       this.levelComplete = true;
       this.score += Math.max(100, 500 - Math.floor(this.elapsedTime * 5) - this.deaths * 50);
-      this.statusElement.textContent = "Level 1 Complete! You mastered the Shadow!";
+      localStorage.setItem("shadowJumper_level2Unlocked", "true");
+      window.dispatchEvent(new CustomEvent("levelUnlocked"));
+      this.statusElement.textContent = "Level 1 Complete! Level 2 Unlocked!";
+      this.showResult("Level 1 Complete!", `Final Score: ${this.score} · Level 2 (Obsidian Spire) Unlocked!`);
     }
 
     this.updateHud();
@@ -154,6 +168,12 @@ export class Game {
     ctx.restore();
 
     this.renderer.drawMist(ctx);
+  }
+
+  showResult(title, summary) {
+    if (this.resultTitle) this.resultTitle.textContent = title;
+    if (this.resultSummary) this.resultSummary.textContent = summary;
+    if (this.resultOverlay) this.resultOverlay.hidden = false;
   }
 
   updateHud() {
