@@ -146,9 +146,32 @@ export class ShadowCharacter {
     this.vx = 0;
     this.vy = 0;
     this.onGround = false;
+    this.coyoteTimer = 0;
+    this.jumpBufferTimer = 0;
     this.facing = -1;
     this.animTime = 0;
     this.jumpCooldown = 0;
+  }
+
+  updateControlled(input, platforms, dt) {
+    stepPlayer(this, input, dt);
+    resolvePlatformCollisions(this, platforms);
+
+    if (this.x < 0) {
+      this.x = 0;
+      this.vx = 0;
+    }
+    if (this.x + this.width > CONFIG.worldWidth) {
+      this.x = CONFIG.worldWidth - this.width;
+      this.vx = 0;
+    }
+    if (Math.abs(this.vx) > 12) {
+      this.facing = this.vx > 0 ? 1 : -1;
+    }
+    if (this.y > CONFIG.deathY) {
+      this.reset();
+    }
+    this.animTime += dt * (Math.abs(this.vx) > 20 ? 10 : 4);
   }
 
   update(target, platforms, dt) {
