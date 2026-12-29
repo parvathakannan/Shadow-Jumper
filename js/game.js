@@ -27,6 +27,9 @@ export class Game {
     this.ctx = canvas.getContext("2d");
     this.input = input;
     this.statusElement = statusElement;
+    this.hudScore = document.querySelector("#hud-score");
+    this.hudTimer = document.querySelector("#hud-timer");
+    this.hudProgress = document.querySelector("#hud-progress");
     this.cameraX = 0;
     this.renderer = new WorldRenderer();
     this.mechanisms = new MechanismSystem();
@@ -47,7 +50,12 @@ export class Game {
     this.cameraX = 0;
     this.paused = false;
     this.controllingShadow = false;
+    this.elapsedTime = 0;
+    this.score = 0;
+    this.scoredSwitches = new Set();
+    this.levelComplete = false;
     this.mechanisms.reset();
+    this.updateHud();
     this.statusElement.textContent = "Step 1: Move with A/D & Space. Press E to control your Shadow!";
   }
 
@@ -75,6 +83,7 @@ export class Game {
 
     this.renderer.update(dt);
     if (this.input.consumeRestart()) this.restart();
+    if (!this.levelComplete) this.elapsedTime += dt;
 
     if (this.input.consumeShadow()) {
       this.controllingShadow = !this.controllingShadow;
@@ -93,6 +102,13 @@ export class Game {
 
     this.mechanisms.update([this.player, this.shadow]);
 
+    for (const sw of this.mechanisms.switches) {
+      if (sw.activated && !this.scoredSwitches.has(sw.id)) {
+        this.scoredSwitches.add(sw.id);
+        this.score += 100;
+      }
+    }
+
     if (this.player.isFallen()) {
       this.deaths += 1;
       this.restart(false);
@@ -103,9 +119,13 @@ export class Game {
       this.statusElement.textContent = `Hit Shadow Spikes — attempt ${this.deaths + 1}`;
     }
 
-    if (this.player.x > CONFIG.worldWidth - 260) {
+    if (this.player.x > CONFIG.worldWidth - 260 && !this.levelComplete) {
+      this.levelComplete = true;
+      this.score += Math.max(100, 500 - Math.floor(this.elapsedTime * 5) - this.deaths * 50);
       this.statusElement.textContent = "Level 1 Complete! You mastered the Shadow!";
     }
+
+    this.updateHud();
 
     const focusTarget = this.controllingShadow ? this.shadow : this.player;
     const targetCamera = Math.max(0, Math.min(
@@ -134,6 +154,20 @@ export class Game {
     ctx.restore();
 
     this.renderer.drawMist(ctx);
+  }
+
+  updateHud() {
+    if (this.hudScore) this.hudScore.textContent = `Score: ${this.score}`;
+    if (this.hudTimer) {
+      const total = Math.floor(this.elapsedTime);
+      const mins = String(Math.floor(total / 60)).padStart(2, "0");
+      const secs = String(total % 60).padStart(2, "0");
+      this.hudTimer.textContent = `Time: ${mins}:${secs}`;
+    }
+    if (this.hudProgress) {
+      const pct = Math.min(100, Math.max(0, Math.round((this.player.x / (CONFIG.worldWidth - 260)) * 100)));
+      this.hudProgress.textContent = `Progress: ${pct}%`;
+    }
   }
 
   drawHazards(ctx) {

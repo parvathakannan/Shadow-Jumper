@@ -467,3 +467,26 @@ kbd {
 .pause-button {
   min-width: 74px;
 }
+
+/* Phase 9: HUD */
+.hud {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+  font-size: clamp(0.72rem, 1.8vw, 0.88rem);
+  font-weight: 700;
+  color: #c7d2fe;
+}
+
+.hud span {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(141, 162, 255, 0.25);
+  background: rgba(7, 9, 18, 0.78);
+  backdrop-filter: blur(4px);
+}
