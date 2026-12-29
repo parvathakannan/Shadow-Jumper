@@ -64,6 +64,29 @@ const LEVEL_DATA = {
     ],
     prompt: "Level 3: Eclipse Citadel — master moving platforms & shadow puzzles!",
   },
+  4: {
+    theme: "crystal",
+    platforms: [
+      { x: 0, y: 810, width: 240, height: 90 },
+      { x: 350, y: 690, width: 140, height: 22 },
+      { x: 650, y: 560, width: 140, height: 22 },
+      { x: 1080, y: 420, width: 160, height: 22 },
+      { x: 1360, y: 565, width: 440, height: 335 },
+      { x: 820, y: 480, width: 130, height: 22 },
+    ],
+    movingPlatforms: [
+      { x: 500, y: 620, width: 110, height: 20, axis: "y", base: 600, range: 70, speed: 2.3 },
+      { x: 960, y: 460, width: 110, height: 20, axis: "x", base: 990, range: 75, speed: 2.5 },
+    ],
+    hazards: [
+      { x: 690, y: 542, width: 44, height: 18 },
+      { x: 1420, y: 547, width: 44, height: 18 },
+    ],
+    portals: [
+      { x: 410, y: 635, width: 32, height: 52, targetX: 680, targetY: 500 },
+    ],
+    prompt: "Level 4: Dark Crystal Fortress — use mysterious portals & floating crystals!",
+  },
 };
 
 const spawn = { x: 80, y: 690 };
@@ -223,6 +246,16 @@ export class Game {
       }
     }
 
+    if (level.portals) {
+      for (const portal of level.portals) {
+        if (this.player.x + this.player.width > portal.x && this.player.x < portal.x + portal.width && this.player.y + this.player.height > portal.y && this.player.y < portal.y + portal.height) {
+          this.player.x = portal.targetX;
+          this.player.y = portal.targetY;
+          this.statusElement.textContent = "Warped through Crystal Portal!";
+        }
+      }
+    }
+
     // Checkpoint tracking
     const cp = { x: 760, y: 615, width: 26, height: 55 };
     if (!this.checkpointReached && this.player.x + this.player.width > cp.x && this.player.x < cp.x + cp.width && this.player.y + this.player.height > cp.y) {
@@ -245,9 +278,14 @@ export class Game {
         window.dispatchEvent(new CustomEvent("levelUnlocked"));
         this.statusElement.textContent = "Level 2 Victory! Level 3 Unlocked!";
         this.showResult("Level 2 Victory!", `Final Score: ${this.score} · Level 3 (Eclipse Citadel) Unlocked!`);
+      } else if (this.currentLevel === 3) {
+        localStorage.setItem("shadowJumper_level4Unlocked", "true");
+        window.dispatchEvent(new CustomEvent("levelUnlocked"));
+        this.statusElement.textContent = "Level 3 Victory! Level 4 Unlocked!";
+        this.showResult("Eclipse Citadel Conquered!", `Final Score: ${this.score} · Level 4 (Dark Crystal Fortress) Unlocked!`);
       } else {
-        this.statusElement.textContent = "Level 3 Victory! You conquered Shadow Jumper!";
-        this.showResult("Eclipse Citadel Conquered!", `Final Score: ${this.score} · All Levels Mastered!`);
+        this.statusElement.textContent = "Dark Crystal Fortress Conquered!";
+        this.showResult("Fortress Conquered!", `Final Score: ${this.score} · Master of Shadow Jumper!`);
       }
     }
 
@@ -277,6 +315,7 @@ export class Game {
     this.mechanisms.draw(ctx, this.renderer);
     this.hazards.draw(ctx, this.renderer);
     this.drawCheckpoint(ctx);
+    if (level.portals) this.drawPortals(ctx, level.portals);
     this.renderer.drawParticles(ctx);
     this.renderer.drawGoal(ctx);
     this.shadow.draw(ctx);
@@ -304,6 +343,22 @@ export class Game {
     if (this.hudProgress) {
       const pct = Math.min(100, Math.max(0, Math.round((this.player.x / (CONFIG.worldWidth - 260)) * 100)));
       this.hudProgress.textContent = `Progress: ${pct}%`;
+    }
+  }
+
+  drawPortals(ctx, portals) {
+    for (const p of portals) {
+      ctx.save();
+      ctx.strokeStyle = "#60a5fa";
+      ctx.shadowColor = "#38bdf8";
+      ctx.shadowBlur = 18;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(p.x + p.width / 2, p.y + p.height / 2, p.width / 2, p.height / 2, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = "rgba(56, 189, 248, 0.25)";
+      ctx.fill();
+      ctx.restore();
     }
   }
 

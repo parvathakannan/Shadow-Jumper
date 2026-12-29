@@ -53,6 +53,10 @@ export class WorldRenderer {
       grad.addColorStop(0, "#030a0c");
       grad.addColorStop(0.55, "#081c24");
       grad.addColorStop(1, "#0d2a33");
+    } else if (this.theme === "crystal") {
+      grad.addColorStop(0, "#020617");
+      grad.addColorStop(0.55, "#0f172a");
+      grad.addColorStop(1, "#1e1b4b");
     } else {
       grad.addColorStop(0, "#050814");
       grad.addColorStop(0.55, "#0c132b");
@@ -124,7 +128,9 @@ export class WorldRenderer {
       const pulse = 0.45 + 0.45 * Math.sin(this.time * 2.2 + r.x * 0.01);
       ctx.fillStyle = this.theme === "temple"
         ? `rgba(45, 212, 191, ${pulse.toFixed(2)})`
-        : `rgba(56, 189, 248, ${pulse.toFixed(2)})`;
+        : this.theme === "crystal"
+          ? `rgba(96, 165, 250, ${pulse.toFixed(2)})`
+          : `rgba(56, 189, 248, ${pulse.toFixed(2)})`;
       ctx.fillRect(r.x + r.w * 0.46, baseY - r.h + 36, 4, 34);
     }
 
