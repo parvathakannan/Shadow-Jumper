@@ -31,6 +31,7 @@ export class MainMenu {
       { key: "shadowJumper_level2Unlocked", index: 2 },
       { key: "shadowJumper_level3Unlocked", index: 3 },
       { key: "shadowJumper_level4Unlocked", index: 4 },
+      { key: "shadowJumper_level5Unlocked", index: 5 },
     ];
     for (const { key, index } of unlocks) {
       if (localStorage.getItem(key) !== "true") continue;

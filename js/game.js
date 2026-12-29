@@ -87,6 +87,31 @@ const LEVEL_DATA = {
     ],
     prompt: "Level 4: Dark Crystal Fortress — use mysterious portals & floating crystals!",
   },
+  5: {
+    theme: "abyss",
+    platforms: [
+      { x: 0, y: 810, width: 220, height: 90 },
+      { x: 340, y: 690, width: 120, height: 22 },
+      { x: 650, y: 570, width: 130, height: 22 },
+      { x: 1080, y: 400, width: 140, height: 22 },
+      { x: 1350, y: 565, width: 450, height: 335 },
+      { x: 820, y: 470, width: 120, height: 22 },
+    ],
+    movingPlatforms: [
+      { x: 480, y: 620, width: 105, height: 20, axis: "y", base: 600, range: 85, speed: 2.6 },
+      { x: 940, y: 450, width: 105, height: 20, axis: "x", base: 980, range: 85, speed: 2.8 },
+    ],
+    hazards: [
+      { x: 675, y: 552, width: 44, height: 18 },
+      { x: 1410, y: 547, width: 44, height: 18 },
+      { x: 1530, y: 547, width: 44, height: 18 },
+    ],
+    portals: [
+      { x: 385, y: 635, width: 32, height: 52, targetX: 675, targetY: 510 },
+      { x: 860, y: 415, width: 32, height: 52, targetX: 1120, targetY: 340 },
+    ],
+    prompt: "Final Level 5: The Abyssal Core — conquer the Shadow World!",
+  },
 };
 
 const spawn = { x: 80, y: 690 };
@@ -284,13 +309,18 @@ export class Game {
         window.dispatchEvent(new CustomEvent("levelUnlocked"));
         this.statusElement.textContent = "Level 3 Victory! Level 4 Unlocked!";
         this.showResult("Eclipse Citadel Conquered!", `Final Score: ${this.score} · Level 4 (Dark Crystal Fortress) Unlocked!`);
+      } else if (this.currentLevel === 4) {
+        localStorage.setItem("shadowJumper_level5Unlocked", "true");
+        window.dispatchEvent(new CustomEvent("levelUnlocked"));
+        this.statusElement.textContent = "Fortress Conquered! Final Level 5 Unlocked!";
+        this.showResult("Fortress Conquered!", `Final Score: ${this.score} · Final Level 5 (The Abyssal Core) Unlocked!`);
       } else {
         const stars = this.deaths === 0 ? "★★★" : this.deaths === 1 ? "★★☆" : "★☆☆";
         const bestKey = "shadowJumper_bestScore";
         const prevBest = Number(localStorage.getItem(bestKey) || 0);
         if (this.score > prevBest) localStorage.setItem(bestKey, String(this.score));
-        this.statusElement.textContent = `Dark Crystal Fortress Conquered! ${stars}`;
-        this.showResult("Fortress Conquered!", `Final Score: ${this.score} (${stars}) · Best: ${Math.max(this.score, prevBest)}`);
+        this.statusElement.textContent = `Shadow Jumper Complete! ${stars}`;
+        this.showResult("Shadow World Conquered!", `Final Score: ${this.score} (${stars}) · Best: ${Math.max(this.score, prevBest)}`);
       }
     }
 
