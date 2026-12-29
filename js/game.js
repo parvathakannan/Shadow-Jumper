@@ -285,8 +285,12 @@ export class Game {
         this.statusElement.textContent = "Level 3 Victory! Level 4 Unlocked!";
         this.showResult("Eclipse Citadel Conquered!", `Final Score: ${this.score} · Level 4 (Dark Crystal Fortress) Unlocked!`);
       } else {
-        this.statusElement.textContent = "Dark Crystal Fortress Conquered!";
-        this.showResult("Fortress Conquered!", `Final Score: ${this.score} · Master of Shadow Jumper!`);
+        const stars = this.deaths === 0 ? "★★★" : this.deaths === 1 ? "★★☆" : "★☆☆";
+        const bestKey = "shadowJumper_bestScore";
+        const prevBest = Number(localStorage.getItem(bestKey) || 0);
+        if (this.score > prevBest) localStorage.setItem(bestKey, String(this.score));
+        this.statusElement.textContent = `Dark Crystal Fortress Conquered! ${stars}`;
+        this.showResult("Fortress Conquered!", `Final Score: ${this.score} (${stars}) · Best: ${Math.max(this.score, prevBest)}`);
       }
     }
 
