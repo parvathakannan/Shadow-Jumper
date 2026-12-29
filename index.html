@@ -11,10 +11,13 @@
   <main class="game-shell">
     <header class="game-header">
       <div>
-        <p class="eyebrow">Phase 1</p>
+        <p class="eyebrow">Phase 2</p>
         <h1>Shadow Jumper</h1>
       </div>
-      <button id="restart-button" class="restart-button" type="button">Restart</button>
+      <div class="header-actions">
+        <button id="menu-button" class="restart-button" type="button" hidden>Menu</button>
+        <button id="restart-button" class="restart-button" type="button">Restart</button>
+      </div>
     </header>
 
     <section class="game-frame" aria-label="Shadow Jumper game">
@@ -22,6 +25,69 @@
         Your browser does not support HTML canvas.
       </canvas>
       <div id="status" class="status" aria-live="polite"></div>
+
+      <div id="main-menu" class="main-menu" role="dialog" aria-label="Main Menu">
+        <div class="menu-bg" aria-hidden="true">
+          <div class="menu-moon"></div>
+          <div class="menu-fog menu-fog-1"></div>
+          <div class="menu-fog menu-fog-2"></div>
+          <div class="menu-particles" id="menu-particles"></div>
+          <div class="menu-silhouettes"></div>
+        </div>
+
+        <div id="menu-home" class="menu-content">
+          <p class="menu-eyebrow">Enter the Abyss</p>
+          <h2 class="menu-title">Shadow Jumper</h2>
+          <p class="menu-subtitle">Leap across the void. Master the shadows.</p>
+
+          <nav class="menu-nav" aria-label="Main menu navigation">
+            <button id="btn-play" class="menu-btn menu-btn-primary" type="button">Play</button>
+            <button id="btn-levels" class="menu-btn" type="button">Levels</button>
+            <button id="btn-instructions" class="menu-btn" type="button">Instructions</button>
+            <button id="btn-sound" class="menu-btn" type="button" aria-pressed="true">Sound: ON</button>
+            <button id="btn-exit" class="menu-btn menu-btn-ghost" type="button">Exit</button>
+          </nav>
+        </div>
+
+        <div id="panel-levels" class="menu-panel" hidden>
+          <h3 class="panel-title">Select Level</h3>
+          <div class="level-grid">
+            <button class="level-card level-unlocked" data-level="1" type="button">
+              <span class="level-num">01</span>
+              <span class="level-name">Whispering Ruins</span>
+              <span class="level-tag">Unlocked</span>
+            </button>
+            <button class="level-card level-locked" type="button" disabled>
+              <span class="level-num">02</span>
+              <span class="level-name">Obsidian Spire</span>
+              <span class="level-tag">Locked</span>
+            </button>
+            <button class="level-card level-locked" type="button" disabled>
+              <span class="level-num">03</span>
+              <span class="level-name">Eclipse Citadel</span>
+              <span class="level-tag">Locked</span>
+            </button>
+          </div>
+          <button class="menu-btn panel-back" data-back type="button">Back</button>
+        </div>
+
+        <div id="panel-instructions" class="menu-panel" hidden>
+          <h3 class="panel-title">Instructions</h3>
+          <ul class="instructions-list">
+            <li><strong>Move:</strong> <kbd>A</kbd> / <kbd>D</kbd> or <kbd>←</kbd> / <kbd>→</kbd></li>
+            <li><strong>Jump:</strong> <kbd>W</kbd>, <kbd>↑</kbd>, or <kbd>Space</kbd></li>
+            <li><strong>Restart:</strong> <kbd>R</kbd> or click Restart</li>
+            <li><strong>Touch:</strong> Use on-screen arrows and Jump button on mobile</li>
+          </ul>
+          <button class="menu-btn panel-back" data-back type="button">Back</button>
+        </div>
+
+        <div id="panel-exit" class="menu-panel" hidden>
+          <h3 class="panel-title">The Shadows Await</h3>
+          <p class="panel-text">Thanks for playing Shadow Jumper. You can close this tab or return to the menu.</p>
+          <button class="menu-btn menu-btn-primary panel-back" data-back type="button">Return to Menu</button>
+        </div>
+      </div>
     </section>
 
     <div class="touch-controls" aria-label="Touch controls">

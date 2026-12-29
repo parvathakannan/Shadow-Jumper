@@ -1,0 +1,108 @@
+/**
+ * Manages the Phase 2 animated main menu, sub-panels, and sound toggle.
+ */
+export class MainMenu {
+  constructor({ onPlay, onReturnToMenu }) {
+    this.onPlay = onPlay;
+    this.onReturnToMenu = onReturnToMenu;
+    this.soundEnabled = true;
+    this.audioCtx = null;
+
+    this.root = document.querySelector("#main-menu");
+    this.home = document.querySelector("#menu-home");
+    this.menuButton = document.querySelector("#menu-button");
+    this.soundButton = document.querySelector("#btn-sound");
+    this.particlesContainer = document.querySelector("#menu-particles");
+
+    this.panels = {
+      levels: document.querySelector("#panel-levels"),
+      instructions: document.querySelector("#panel-instructions"),
+      exit: document.querySelector("#panel-exit"),
+    };
+
+    this.#spawnParticles(22);
+    this.#bindEvents();
+  }
+
+  #spawnParticles(count) {
+    if (!this.particlesContainer) return;
+    for (let i = 0; i < count; i += 1) {
+      const dot = document.createElement("span");
+      dot.className = "menu-particle";
+      const size = 2 + Math.random() * 4;
+      dot.style.width = `${size}px`;
+      dot.style.height = `${size}px`;
+      dot.style.left = `${Math.random() * 100}%`;
+      dot.style.animationDuration = `${6 + Math.random() * 9}s`;
+      dot.style.animationDelay = `${-Math.random() * 10}s`;
+      this.particlesContainer.appendChild(dot);
+    }
+  }
+
+  #playClick() {
+    if (!this.soundEnabled) return;
+    try {
+      this.audioCtx = this.audioCtx || new AudioContext();
+      const osc = this.audioCtx.createOscillator();
+      const gain = this.audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(520, this.audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(260, this.audioCtx.currentTime + 0.06);
+      gain.gain.setValueAtTime(0.08, this.audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.audioCtx.currentTime + 0.06);
+      osc.connect(gain);
+      gain.connect(this.audioCtx.destination);
+      osc.start();
+      osc.stop(this.audioCtx.currentTime + 0.06);
+    } catch {
+      // Ignore audio errors if blocked by browser autoplay policy.
+    }
+  }
+
+  #showPanel(name) {
+    this.#playClick();
+    this.home.hidden = Boolean(name);
+    for (const [key, panel] of Object.entries(this.panels)) {
+      panel.hidden = key !== name;
+    }
+  }
+
+  #startGame() {
+    this.#playClick();
+    this.root.classList.add("is-hidden");
+    this.menuButton.hidden = false;
+    this.onPlay();
+  }
+
+  show() {
+    this.#playClick();
+    this.#showPanel(null);
+    this.root.classList.remove("is-hidden");
+    this.menuButton.hidden = true;
+    this.onReturnToMenu();
+  }
+
+  #bindEvents() {
+    document.querySelector("#btn-play").addEventListener("click", () => this.#startGame());
+    document.querySelector("#btn-levels").addEventListener("click", () => this.#showPanel("levels"));
+    document.querySelector("#btn-instructions").addEventListener("click", () => this.#showPanel("instructions"));
+    document.querySelector("#btn-exit").addEventListener("click", () => this.#showPanel("exit"));
+
+    this.soundButton.addEventListener("click", () => {
+      this.soundEnabled = !this.soundEnabled;
+      this.soundButton.textContent = `Sound: ${this.soundEnabled ? "ON" : "OFF"}`;
+      this.soundButton.setAttribute("aria-pressed", String(this.soundEnabled));
+      this.#playClick();
+    });
+
+    this.root.querySelectorAll("[data-back]").forEach((btn) => {
+      btn.addEventListener("click", () => this.#showPanel(null));
+    });
+
+    this.root.querySelectorAll(".level-unlocked").forEach((card) => {
+      card.addEventListener("click", () => this.#startGame());
+    });
+
+    this.menuButton.addEventListener("click", () => this.show());
+  }
+}

@@ -1,11 +1,25 @@
 import { CONFIG } from "./config.js";
 import { Input } from "./input.js";
 import { Game } from "./game.js";
+import { MainMenu } from "./menu.js";
 
 const canvas = document.querySelector("#game-canvas");
 const statusElement = document.querySelector("#status");
 const input = new Input();
 const game = new Game(canvas, input, statusElement);
+
+let isPlaying = false;
+
+new MainMenu({
+  onPlay: () => {
+    isPlaying = true;
+    game.restart();
+    canvas.focus();
+  },
+  onReturnToMenu: () => {
+    isPlaying = false;
+  },
+});
 
 document.querySelector("#restart-button").addEventListener("click", () => game.restart());
 canvas.addEventListener("pointerdown", () => canvas.focus());
@@ -19,7 +33,9 @@ function frame(currentTime) {
   accumulator += elapsed;
 
   while (accumulator >= CONFIG.fixedStep) {
-    game.update(CONFIG.fixedStep);
+    if (isPlaying) {
+      game.update(CONFIG.fixedStep);
+    }
     accumulator -= CONFIG.fixedStep;
   }
 
