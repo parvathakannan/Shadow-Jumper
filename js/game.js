@@ -3,21 +3,45 @@ import { WorldRenderer } from "./graphics.js";
 import { Character, ShadowCharacter } from "./character.js";
 import { MechanismSystem } from "./mechanisms.js";
 
-const platforms = [
-  { x: 0, y: 810, width: 520, height: 90 },
-  { x: 610, y: 745, width: 280, height: 155 },
-  { x: 980, y: 650, width: 280, height: 250 },
-  { x: 1340, y: 565, width: 460, height: 335 },
-  { x: 410, y: 590, width: 150, height: 24 },
-  { x: 790, y: 490, width: 160, height: 24 },
-  { x: 1130, y: 390, width: 150, height: 24 },
-];
-
-const bridgePlatform = { x: 1255, y: 565, width: 95, height: 22 };
-const hazards = [
-  { x: 690, y: 727, width: 44, height: 18 },
-  { x: 1050, y: 632, width: 44, height: 18 },
-];
+const LEVEL_DATA = {
+  1: {
+    theme: "ruins",
+    platforms: [
+      { x: 0, y: 810, width: 520, height: 90 },
+      { x: 610, y: 745, width: 280, height: 155 },
+      { x: 980, y: 650, width: 280, height: 250 },
+      { x: 1340, y: 565, width: 460, height: 335 },
+      { x: 410, y: 590, width: 150, height: 24 },
+      { x: 790, y: 490, width: 160, height: 24 },
+      { x: 1130, y: 390, width: 150, height: 24 },
+    ],
+    movingPlatforms: [],
+    hazards: [
+      { x: 690, y: 727, width: 44, height: 18 },
+      { x: 1050, y: 632, width: 44, height: 18 },
+    ],
+    prompt: "Step 1: Move with A/D & Space. Press E to control your Shadow!",
+  },
+  2: {
+    theme: "temple",
+    platforms: [
+      { x: 0, y: 800, width: 340, height: 100 },
+      { x: 740, y: 670, width: 220, height: 230 },
+      { x: 1340, y: 565, width: 460, height: 335 },
+      { x: 790, y: 490, width: 160, height: 24 },
+      { x: 1130, y: 390, width: 150, height: 24 },
+    ],
+    movingPlatforms: [
+      { x: 420, y: 730, width: 150, height: 24, axis: "x", base: 490, range: 110, speed: 1.6 },
+      { x: 1020, y: 580, width: 140, height: 24, axis: "y", base: 560, range: 85, speed: 1.9 },
+    ],
+    hazards: [
+      { x: 810, y: 652, width: 44, height: 18 },
+      { x: 1410, y: 547, width: 44, height: 18 },
+    ],
+    prompt: "Level 2: Abandoned Shadow Temple — ride moving platforms & unlock the gate!",
+  },
+};
 
 const spawn = { x: 80, y: 690 };
 
@@ -39,11 +63,17 @@ export class Game {
       document.querySelector("#menu-button")?.click();
     });
     this.cameraX = 0;
+    this.currentLevel = 1;
     this.renderer = new WorldRenderer();
     this.mechanisms = new MechanismSystem();
     this.restart();
     this.resize();
     window.addEventListener("resize", () => this.resize());
+  }
+
+  loadLevel(levelNumber) {
+    this.currentLevel = LEVEL_DATA[levelNumber] ? levelNumber : 1;
+    this.restart(true);
   }
 
   restart(resetDeaths = true) {
@@ -65,8 +95,11 @@ export class Game {
     this.gameOver = false;
     if (this.resultOverlay) this.resultOverlay.hidden = true;
     this.mechanisms.reset();
+    const level = LEVEL_DATA[this.currentLevel];
+    this.renderer.theme = level.theme;
+    this.movingPlatforms = level.movingPlatforms.map((mp) => ({ ...mp }));
+    this.statusElement.textContent = level.prompt;
     this.updateHud();
-    this.statusElement.textContent = "Step 1: Move with A/D & Space. Press E to control your Shadow!";
   }
 
   resize() {
@@ -102,7 +135,18 @@ export class Game {
         : "Controlling Jumper — cross the bridge!";
     }
 
-    const activePlatforms = [...platforms, ...this.mechanisms.getSolidSurfaces()];
+    const level = LEVEL_DATA[this.currentLevel];
+    for (const mp of this.movingPlatforms) {
+      const offset = Math.sin(this.renderer.time * mp.speed) * mp.range;
+      if (mp.axis === "x") mp.x = mp.base + offset;
+      else mp.y = mp.base + offset;
+    }
+
+    const activePlatforms = [
+      ...level.platforms,
+      ...this.movingPlatforms,
+      ...this.mechanisms.getSolidSurfaces(),
+    ];
 
     if (this.controllingShadow) {
       this.shadow.updateControlled(this.input, activePlatforms, dt);
@@ -119,7 +163,7 @@ export class Game {
       }
     }
 
-    if (this.player.isFallen() || hazards.some((h) => this.player.x < h.x + h.width && this.player.x + this.player.width > h.x && this.player.y < h.y + h.height && this.player.y + this.player.height > h.y)) {
+    if (this.player.isFallen() || level.hazards.some((h) => this.player.x < h.x + h.width && this.player.x + this.player.width > h.x && this.player.y < h.y + h.height && this.player.y + this.player.height > h.y)) {
       this.deaths += 1;
       if (this.deaths >= 3) {
         this.gameOver = true;
@@ -158,8 +202,10 @@ export class Game {
 
     ctx.save();
     ctx.translate(-this.cameraX, 0);
-    for (const platform of platforms) this.renderer.drawPlatform(ctx, platform);
-    this.drawHazards(ctx);
+    const level = LEVEL_DATA[this.currentLevel];
+    for (const platform of level.platforms) this.renderer.drawPlatform(ctx, platform);
+    for (const mp of this.movingPlatforms) this.renderer.drawPlatform(ctx, mp);
+    this.drawHazards(ctx, level.hazards);
     this.mechanisms.draw(ctx, this.renderer);
     this.renderer.drawParticles(ctx);
     this.renderer.drawGoal(ctx);
@@ -190,7 +236,7 @@ export class Game {
     }
   }
 
-  drawHazards(ctx) {
+  drawHazards(ctx, hazards) {
     for (const h of hazards) {
       ctx.save();
       ctx.fillStyle = "#f43f5e";

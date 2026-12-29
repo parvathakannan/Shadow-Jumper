@@ -80,11 +80,11 @@ export class MainMenu {
     }
   }
 
-  #startGame() {
+  #startGame(level = 1) {
     this.#playClick();
     this.root.classList.add("is-hidden");
     this.menuButton.hidden = false;
-    this.onPlay();
+    this.onPlay(level);
   }
 
   show() {
@@ -112,8 +112,11 @@ export class MainMenu {
       btn.addEventListener("click", () => this.#showPanel(null));
     });
 
-    this.root.querySelectorAll(".level-unlocked").forEach((card) => {
-      card.addEventListener("click", () => this.#startGame());
+    this.root.querySelectorAll(".level-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        if (card.disabled) return;
+        this.#startGame(Number(card.dataset.level) || 1);
+      });
     });
 
     this.menuButton.addEventListener("click", () => this.show());

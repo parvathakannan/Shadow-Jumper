@@ -11,9 +11,9 @@ const game = new Game(canvas, input, statusElement);
 let isPlaying = false;
 
 new MainMenu({
-  onPlay: () => {
+  onPlay: (level = 1) => {
     isPlaying = true;
-    game.restart();
+    game.loadLevel(level);
     canvas.focus();
   },
   onReturnToMenu: () => {

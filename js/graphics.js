@@ -7,6 +7,7 @@ import { CONFIG } from "./config.js";
 export class WorldRenderer {
   constructor() {
     this.time = 0;
+    this.theme = "ruins";
     this.stars = Array.from({ length: 55 }, () => ({
       x: Math.random() * CONFIG.worldWidth,
       y: Math.random() * (CONFIG.viewHeight * 0.65),
@@ -48,9 +49,15 @@ export class WorldRenderer {
 
   drawSky(ctx, cameraX) {
     const grad = ctx.createLinearGradient(0, 0, 0, CONFIG.viewHeight);
-    grad.addColorStop(0, "#050814");
-    grad.addColorStop(0.55, "#0c132b");
-    grad.addColorStop(1, "#131b3a");
+    if (this.theme === "temple") {
+      grad.addColorStop(0, "#030a0c");
+      grad.addColorStop(0.55, "#081c24");
+      grad.addColorStop(1, "#0d2a33");
+    } else {
+      grad.addColorStop(0, "#050814");
+      grad.addColorStop(0.55, "#0c132b");
+      grad.addColorStop(1, "#131b3a");
+    }
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, CONFIG.viewWidth, CONFIG.viewHeight);
 
@@ -113,9 +120,11 @@ export class WorldRenderer {
         ctx.fill();
       }
 
-      // Blue neon rune accent on ruin pillar
+      // Blue/emerald neon rune accent on ruin/temple pillar
       const pulse = 0.45 + 0.45 * Math.sin(this.time * 2.2 + r.x * 0.01);
-      ctx.fillStyle = `rgba(56, 189, 248, ${pulse.toFixed(2)})`;
+      ctx.fillStyle = this.theme === "temple"
+        ? `rgba(45, 212, 191, ${pulse.toFixed(2)})`
+        : `rgba(56, 189, 248, ${pulse.toFixed(2)})`;
       ctx.fillRect(r.x + r.w * 0.46, baseY - r.h + 36, 4, 34);
     }
 
