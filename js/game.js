@@ -1,5 +1,6 @@
 import { CONFIG } from "./config.js";
 import { resolvePlatformCollisions, stepPlayer } from "./physics.js";
+import { WorldRenderer } from "./graphics.js";
 
 const platforms = [
   { x: 0, y: 810, width: 520, height: 90 },
@@ -20,6 +21,7 @@ export class Game {
     this.input = input;
     this.statusElement = statusElement;
     this.cameraX = 0;
+    this.renderer = new WorldRenderer();
     this.restart();
     this.resize();
     window.addEventListener("resize", () => this.resize());
@@ -60,6 +62,7 @@ export class Game {
   }
 
   update(dt) {
+    this.renderer.update(dt);
     if (this.input.consumeRestart()) this.restart();
     stepPlayer(this.player, this.input, dt);
     resolvePlatformCollisions(this.player, platforms);
@@ -93,59 +96,18 @@ export class Game {
   draw() {
     const ctx = this.ctx;
     ctx.clearRect(0, 0, CONFIG.viewWidth, CONFIG.viewHeight);
-    const gradient = ctx.createLinearGradient(0, 0, 0, CONFIG.viewHeight);
-    gradient.addColorStop(0, "#151b38");
-    gradient.addColorStop(1, "#090b14");
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, CONFIG.viewWidth, CONFIG.viewHeight);
+
+    this.renderer.drawSky(ctx, this.cameraX);
+    this.renderer.drawRuins(ctx, this.cameraX);
 
     ctx.save();
     ctx.translate(-this.cameraX, 0);
-    this.drawBackdrop(ctx);
-    for (const platform of platforms) this.drawPlatform(ctx, platform);
-    this.drawGoal(ctx);
-    this.drawPlayer(ctx);
+    for (const platform of platforms) this.renderer.drawPlatform(ctx, platform);
+    this.renderer.drawParticles(ctx);
+    this.renderer.drawGoal(ctx);
+    this.renderer.drawPlayer(ctx, this.player);
     ctx.restore();
-  }
 
-  drawBackdrop(ctx) {
-    ctx.fillStyle = "rgba(96, 111, 184, 0.08)";
-    for (let x = 0; x < CONFIG.worldWidth; x += 180) {
-      const height = 100 + ((x / 180) % 4) * 55;
-      ctx.fillRect(x, CONFIG.viewHeight - height, 90, height);
-    }
-    ctx.fillStyle = "rgba(147, 160, 255, 0.12)";
-    ctx.beginPath();
-    ctx.arc(1450 - this.cameraX * 0.08, 150, 70, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  drawPlatform(ctx, platform) {
-    ctx.fillStyle = "#25304c";
-    ctx.fillRect(platform.x, platform.y, platform.width, platform.height);
-    ctx.fillStyle = "#6575bd";
-    ctx.fillRect(platform.x, platform.y, platform.width, 5);
-  }
-
-  drawGoal(ctx) {
-    ctx.fillStyle = "rgba(119, 255, 210, 0.18)";
-    ctx.fillRect(CONFIG.worldWidth - 170, 350, 80, 215);
-    ctx.fillStyle = "#77ffd2";
-    ctx.fillRect(CONFIG.worldWidth - 135, 420, 10, 145);
-    ctx.beginPath();
-    ctx.arc(CONFIG.worldWidth - 130, 410, 18, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  drawPlayer(ctx) {
-    const p = this.player;
-    ctx.shadowColor = "#7c8cff";
-    ctx.shadowBlur = 18;
-    ctx.fillStyle = "#d9dfff";
-    ctx.fillRect(p.x, p.y, p.width, p.height);
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = "#111525";
-    ctx.fillRect(p.x + 8, p.y + 14, 7, 7);
-    ctx.fillRect(p.x + p.width - 15, p.y + 14, 7, 7);
+    this.renderer.drawMist(ctx);
   }
 }
