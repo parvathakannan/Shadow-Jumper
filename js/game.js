@@ -14,6 +14,11 @@ const platforms = [
 ];
 
 const bridgePlatform = { x: 1255, y: 565, width: 95, height: 22 };
+const hazards = [
+  { x: 690, y: 727, width: 44, height: 18 },
+  { x: 1050, y: 632, width: 44, height: 18 },
+];
+
 const spawn = { x: 80, y: 690 };
 
 export class Game {
@@ -43,7 +48,7 @@ export class Game {
     this.paused = false;
     this.controllingShadow = false;
     this.mechanisms.reset();
-    this.statusElement.textContent = "Use Shadow (E) to trigger switches & unlock the door!";
+    this.statusElement.textContent = "Step 1: Move with A/D & Space. Press E to control your Shadow!";
   }
 
   resize() {
@@ -92,10 +97,14 @@ export class Game {
       this.deaths += 1;
       this.restart(false);
       this.statusElement.textContent = `Fell — attempt ${this.deaths + 1}`;
+    } else if (hazards.some((h) => this.player.x < h.x + h.width && this.player.x + this.player.width > h.x && this.player.y < h.y + h.height && this.player.y + this.player.height > h.y)) {
+      this.deaths += 1;
+      this.restart(false);
+      this.statusElement.textContent = `Hit Shadow Spikes — attempt ${this.deaths + 1}`;
     }
 
     if (this.player.x > CONFIG.worldWidth - 260) {
-      this.statusElement.textContent = "Level complete!";
+      this.statusElement.textContent = "Level 1 Complete! You mastered the Shadow!";
     }
 
     const focusTarget = this.controllingShadow ? this.shadow : this.player;
@@ -116,6 +125,7 @@ export class Game {
     ctx.save();
     ctx.translate(-this.cameraX, 0);
     for (const platform of platforms) this.renderer.drawPlatform(ctx, platform);
+    this.drawHazards(ctx);
     this.mechanisms.draw(ctx, this.renderer);
     this.renderer.drawParticles(ctx);
     this.renderer.drawGoal(ctx);
@@ -124,5 +134,25 @@ export class Game {
     ctx.restore();
 
     this.renderer.drawMist(ctx);
+  }
+
+  drawHazards(ctx) {
+    for (const h of hazards) {
+      ctx.save();
+      ctx.fillStyle = "#f43f5e";
+      ctx.shadowColor = "#f43f5e";
+      ctx.shadowBlur = 12;
+      const spikes = 3;
+      const sw = h.width / spikes;
+      for (let i = 0; i < spikes; i += 1) {
+        ctx.beginPath();
+        ctx.moveTo(h.x + i * sw, h.y + h.height);
+        ctx.lineTo(h.x + i * sw + sw / 2, h.y);
+        ctx.lineTo(h.x + (i + 1) * sw, h.y + h.height);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
   }
 }
