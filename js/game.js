@@ -130,6 +130,13 @@ export class Game {
     this.resultOverlay = document.querySelector("#result-overlay");
     this.resultTitle = document.querySelector("#result-title");
     this.resultSummary = document.querySelector("#result-summary");
+    this.pauseOverlay = document.querySelector("#pause-overlay");
+    document.querySelector("#pause-resume")?.addEventListener("click", () => this.setPaused(false));
+    document.querySelector("#pause-restart")?.addEventListener("click", () => this.restart());
+    document.querySelector("#pause-menu")?.addEventListener("click", () => {
+      this.restart();
+      document.querySelector("#menu-button")?.click();
+    });
     document.querySelector("#result-restart")?.addEventListener("click", () => this.restart());
     document.querySelector("#result-menu")?.addEventListener("click", () => {
       this.restart();
@@ -174,6 +181,7 @@ export class Game {
     this.levelComplete = false;
     this.gameOver = false;
     if (this.resultOverlay) this.resultOverlay.hidden = true;
+    if (this.pauseOverlay) this.pauseOverlay.hidden = true;
     this.mechanisms.reset();
     this.hazards.reset();
     const level = LEVEL_DATA[this.currentLevel];
@@ -198,10 +206,15 @@ export class Game {
     );
   }
 
+  setPaused(paused) {
+    this.paused = paused;
+    if (this.pauseOverlay) this.pauseOverlay.hidden = !paused;
+    this.statusElement.textContent = paused ? "Paused" : "Resumed";
+  }
+
   update(dt) {
     if (this.input.consumePause()) {
-      this.paused = !this.paused;
-      this.statusElement.textContent = this.paused ? "Paused" : "Resumed";
+      this.setPaused(!this.paused);
     }
     if (this.paused || this.levelComplete || this.gameOver) return;
 

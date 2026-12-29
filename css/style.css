@@ -517,3 +517,19 @@ kbd {
   display: grid;
   gap: 10px;
 }
+
+/* Phase 22: Responsive HUD Polish */
+@media (max-width: 640px) {
+  .hud {
+    flex-wrap: wrap;
+    gap: 6px;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+  }
+
+  .hud span {
+    padding: 4px 8px;
+    font-size: 0.7rem;
+  }
+}

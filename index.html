@@ -11,7 +11,7 @@
   <main class="game-shell">
     <header class="game-header">
       <div>
-        <p class="eyebrow">Phase 21</p>
+        <p class="eyebrow">Phase 22</p>
         <h1>Shadow Jumper</h1>
       </div>
       <div class="header-actions">
@@ -30,6 +30,18 @@
         <span id="hud-energy">Energy: 100%</span>
         <span id="hud-timer">Time: 00:00</span>
         <span id="hud-progress">Progress: 0%</span>
+      </div>
+
+      <div id="pause-overlay" class="result-overlay" hidden>
+        <div class="menu-panel result-card">
+          <p class="menu-eyebrow">Game Paused</p>
+          <h3 class="panel-title">Paused</h3>
+          <div class="result-actions">
+            <button id="pause-resume" class="menu-btn menu-btn-primary" type="button">Resume</button>
+            <button id="pause-restart" class="menu-btn" type="button">Restart Level</button>
+            <button id="pause-menu" class="menu-btn menu-btn-ghost" type="button">Main Menu</button>
+          </div>
+        </div>
       </div>
 
       <div id="result-overlay" class="result-overlay" hidden>
