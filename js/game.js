@@ -37,6 +37,9 @@ export class Game {
       this.shadow.reset();
     }
     this.cameraX = 0;
+    this.paused = false;
+    this.shadowActiveTimer = 0;
+    this.shadowCooldown = 0;
     this.statusElement.textContent = "Reach the far platform — avoid the Shadow!";
   }
 
@@ -56,8 +59,22 @@ export class Game {
   }
 
   update(dt) {
+    if (this.input.consumePause()) {
+      this.paused = !this.paused;
+      this.statusElement.textContent = this.paused ? "Paused" : "Resumed";
+    }
+    if (this.paused) return;
+
     this.renderer.update(dt);
     if (this.input.consumeRestart()) this.restart();
+
+    this.shadowActiveTimer = Math.max(0, this.shadowActiveTimer - dt);
+    this.shadowCooldown = Math.max(0, this.shadowCooldown - dt);
+    if (this.input.consumeShadow() && this.shadowCooldown <= 0) {
+      this.shadowActiveTimer = 1.6;
+      this.shadowCooldown = 3.5;
+      this.statusElement.textContent = "Shadow Phase Active!";
+    }
 
     this.player.update(this.input, platforms, dt);
     this.shadow.update(this.player, platforms, dt);
@@ -66,7 +83,7 @@ export class Game {
       this.deaths += 1;
       this.restart(false);
       this.statusElement.textContent = `Fell — attempt ${this.deaths + 1}`;
-    } else if (this.shadow.collidesWith(this.player)) {
+    } else if (this.shadowActiveTimer <= 0 && this.shadow.collidesWith(this.player)) {
       this.deaths += 1;
       this.restart(false);
       this.statusElement.textContent = `Caught by Shadow — attempt ${this.deaths + 1}`;

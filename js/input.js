@@ -6,6 +6,11 @@ const KEY_CONTROLS = {
   ArrowUp: "jump",
   KeyW: "jump",
   Space: "jump",
+  ShiftLeft: "shadow",
+  ShiftRight: "shadow",
+  KeyE: "shadow",
+  KeyP: "pause",
+  Escape: "pause",
 };
 
 export class Input {
@@ -13,6 +18,8 @@ export class Input {
     this.active = new Set();
     this.pressed = new Set();
     this.jumpQueued = false;
+    this.shadowQueued = false;
+    this.pauseQueued = false;
     this.restartQueued = false;
 
     window.addEventListener("keydown", (event) => {
@@ -22,6 +29,8 @@ export class Input {
         if (!this.active.has(control)) {
           this.pressed.add(control);
           if (control === "jump") this.jumpQueued = true;
+          if (control === "shadow") this.shadowQueued = true;
+          if (control === "pause") this.pauseQueued = true;
         }
         this.active.add(control);
       }
@@ -48,6 +57,8 @@ export class Input {
         if (!this.active.has(control)) {
           this.pressed.add(control);
           if (control === "jump") this.jumpQueued = true;
+          if (control === "shadow") this.shadowQueued = true;
+          if (control === "pause") this.pauseQueued = true;
         }
         this.active.add(control);
         button.classList.add("active");
@@ -71,6 +82,18 @@ export class Input {
   consumeJump() {
     const queued = this.jumpQueued;
     this.jumpQueued = false;
+    return queued;
+  }
+
+  consumeShadow() {
+    const queued = this.shadowQueued;
+    this.shadowQueued = false;
+    return queued;
+  }
+
+  consumePause() {
+    const queued = this.pauseQueued;
+    this.pauseQueued = false;
     return queued;
   }
 

@@ -11,7 +11,7 @@
   <main class="game-shell">
     <header class="game-header">
       <div>
-        <p class="eyebrow">Phase 4</p>
+        <p class="eyebrow">Phase 5</p>
         <h1>Shadow Jumper</h1>
       </div>
       <div class="header-actions">
@@ -95,13 +95,19 @@
         <button class="touch-button" data-control="left" type="button" aria-label="Move left">←</button>
         <button class="touch-button" data-control="right" type="button" aria-label="Move right">→</button>
       </div>
-      <button class="touch-button jump-button" data-control="jump" type="button" aria-label="Jump">Jump</button>
+      <div class="touch-group">
+        <button class="touch-button shadow-button" data-control="shadow" type="button" aria-label="Shadow activate">Shadow</button>
+        <button class="touch-button jump-button" data-control="jump" type="button" aria-label="Jump">Jump</button>
+        <button class="touch-button pause-button" data-control="pause" type="button" aria-label="Pause">Pause</button>
+      </div>
     </div>
 
     <p class="controls">
       <kbd>A</kbd>/<kbd>D</kbd> or <kbd>←</kbd>/<kbd>→</kbd> to move ·
       <kbd>W</kbd>, <kbd>↑</kbd>, or <kbd>Space</kbd> to jump ·
-      <kbd>R</kbd> to restart
+      <kbd>E</kbd>/<kbd>Shift</kbd> Shadow ·
+      <kbd>P</kbd>/<kbd>Esc</kbd> Pause ·
+      <kbd>R</kbd> Restart
     </p>
   </main>
   <script type="module" src="./js/main.js"></script>
