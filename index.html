@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b14">
+  <title>Shadow Jumper</title>
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <main class="game-shell">
+    <header class="game-header">
+      <div>
+        <p class="eyebrow">Phase 1</p>
+        <h1>Shadow Jumper</h1>
+      </div>
+      <button id="restart-button" class="restart-button" type="button">Restart</button>
+    </header>
+
+    <section class="game-frame" aria-label="Shadow Jumper game">
+      <canvas id="game-canvas" width="1280" height="720" tabindex="0">
+        Your browser does not support HTML canvas.
+      </canvas>
+      <div id="status" class="status" aria-live="polite"></div>
+    </section>
+
+    <div class="touch-controls" aria-label="Touch controls">
+      <div class="touch-group">
+        <button class="touch-button" data-control="left" type="button" aria-label="Move left">←</button>
+        <button class="touch-button" data-control="right" type="button" aria-label="Move right">→</button>
+      </div>
+      <button class="touch-button jump-button" data-control="jump" type="button" aria-label="Jump">Jump</button>
+    </div>
+
+    <p class="controls">
+      <kbd>A</kbd>/<kbd>D</kbd> or <kbd>←</kbd>/<kbd>→</kbd> to move ·
+      <kbd>W</kbd>, <kbd>↑</kbd>, or <kbd>Space</kbd> to jump ·
+      <kbd>R</kbd> to restart
+    </p>
+  </main>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
