@@ -1,7 +1,7 @@
 import { CONFIG } from "./config.js";
 import { WorldRenderer } from "./graphics.js";
 import { Character, ShadowCharacter } from "./character.js";
-import { overlaps } from "./physics.js";
+import { MechanismSystem } from "./mechanisms.js";
 
 const platforms = [
   { x: 0, y: 810, width: 520, height: 90 },
@@ -24,6 +24,7 @@ export class Game {
     this.statusElement = statusElement;
     this.cameraX = 0;
     this.renderer = new WorldRenderer();
+    this.mechanisms = new MechanismSystem();
     this.restart();
     this.resize();
     window.addEventListener("resize", () => this.resize());
@@ -41,10 +42,8 @@ export class Game {
     this.cameraX = 0;
     this.paused = false;
     this.controllingShadow = false;
-    this.switches = [
-      { x: 1185, y: 366, width: 32, height: 24, activated: false },
-    ];
-    this.statusElement.textContent = "Press E / Shadow to send your Shadow to the high switch!";
+    this.mechanisms.reset();
+    this.statusElement.textContent = "Use Shadow (E) to trigger switches & unlock the door!";
   }
 
   resize() {
@@ -79,8 +78,7 @@ export class Game {
         : "Controlling Jumper — cross the bridge!";
     }
 
-    const bridgeActive = this.switches.every((sw) => sw.activated);
-    const activePlatforms = bridgeActive ? [...platforms, bridgePlatform] : platforms;
+    const activePlatforms = [...platforms, ...this.mechanisms.getSolidSurfaces()];
 
     if (this.controllingShadow) {
       this.shadow.updateControlled(this.input, activePlatforms, dt);
@@ -88,12 +86,7 @@ export class Game {
       this.player.update(this.input, activePlatforms, dt);
     }
 
-    for (const sw of this.switches) {
-      if (!sw.activated && overlaps(this.shadow, sw)) {
-        sw.activated = true;
-        this.statusElement.textContent = "Switch activated! Shadow Bridge unlocked!";
-      }
-    }
+    this.mechanisms.update([this.player, this.shadow]);
 
     if (this.player.isFallen()) {
       this.deaths += 1;
@@ -123,8 +116,7 @@ export class Game {
     ctx.save();
     ctx.translate(-this.cameraX, 0);
     for (const platform of platforms) this.renderer.drawPlatform(ctx, platform);
-    this.drawBridge(ctx);
-    this.drawSwitches(ctx);
+    this.mechanisms.draw(ctx, this.renderer);
     this.renderer.drawParticles(ctx);
     this.renderer.drawGoal(ctx);
     this.shadow.draw(ctx);
@@ -132,31 +124,5 @@ export class Game {
     ctx.restore();
 
     this.renderer.drawMist(ctx);
-  }
-
-  drawBridge(ctx) {
-    const active = this.switches.every((sw) => sw.activated);
-    if (active) {
-      this.renderer.drawPlatform(ctx, bridgePlatform);
-    } else {
-      ctx.save();
-      ctx.setLineDash([6, 6]);
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
-      ctx.strokeRect(bridgePlatform.x, bridgePlatform.y, bridgePlatform.width, bridgePlatform.height);
-      ctx.restore();
-    }
-  }
-
-  drawSwitches(ctx) {
-    for (const sw of this.switches) {
-      ctx.save();
-      ctx.fillStyle = sw.activated ? "#34d399" : "#a855f7";
-      ctx.shadowColor = sw.activated ? "#34d399" : "#a855f7";
-      ctx.shadowBlur = 14;
-      ctx.fillRect(sw.x, sw.y, sw.width, sw.height);
-      ctx.fillStyle = "#e0f2fe";
-      ctx.fillRect(sw.x + 6, sw.y + 4, sw.width - 12, 6);
-      ctx.restore();
-    }
   }
 }
