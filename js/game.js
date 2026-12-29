@@ -2,6 +2,7 @@ import { CONFIG } from "./config.js";
 import { WorldRenderer } from "./graphics.js";
 import { Character, ShadowCharacter } from "./character.js";
 import { MechanismSystem } from "./mechanisms.js";
+import { HazardSystem } from "./hazards.js";
 
 const LEVEL_DATA = {
   1: {
@@ -67,6 +68,7 @@ export class Game {
     this.currentLevel = 1;
     this.renderer = new WorldRenderer();
     this.mechanisms = new MechanismSystem();
+    this.hazards = new HazardSystem();
     this.restart();
     this.resize();
     window.addEventListener("resize", () => this.resize());
@@ -97,6 +99,7 @@ export class Game {
     this.gameOver = false;
     if (this.resultOverlay) this.resultOverlay.hidden = true;
     this.mechanisms.reset();
+    this.hazards.reset();
     const level = LEVEL_DATA[this.currentLevel];
     this.renderer.theme = level.theme;
     this.movingPlatforms = level.movingPlatforms.map((mp) => ({ ...mp }));
@@ -158,10 +161,13 @@ export class Game {
       else mp.y = mp.base + offset;
     }
 
+    this.hazards.update(this.player, dt);
+
     const activePlatforms = [
       ...level.platforms,
       ...this.movingPlatforms,
       ...this.mechanisms.getSolidSurfaces(),
+      ...this.hazards.getSolidSurfaces(),
     ];
 
     if (this.controllingShadow) {
@@ -179,7 +185,7 @@ export class Game {
       }
     }
 
-    if (this.player.isFallen() || level.hazards.some((h) => this.player.x < h.x + h.width && this.player.x + this.player.width > h.x && this.player.y < h.y + h.height && this.player.y + this.player.height > h.y)) {
+    if (this.player.isFallen() || this.hazards.hitsPlayer(this.player) || level.hazards.some((h) => this.player.x < h.x + h.width && this.player.x + this.player.width > h.x && this.player.y < h.y + h.height && this.player.y + this.player.height > h.y)) {
       this.deaths += 1;
       if (this.deaths >= 3) {
         this.gameOver = true;
@@ -223,6 +229,7 @@ export class Game {
     for (const mp of this.movingPlatforms) this.renderer.drawPlatform(ctx, mp);
     this.drawHazards(ctx, level.hazards);
     this.mechanisms.draw(ctx, this.renderer);
+    this.hazards.draw(ctx, this.renderer);
     this.renderer.drawParticles(ctx);
     this.renderer.drawGoal(ctx);
     this.shadow.draw(ctx);
