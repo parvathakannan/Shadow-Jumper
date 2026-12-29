@@ -319,8 +319,9 @@ export class Game {
         const bestKey = "shadowJumper_bestScore";
         const prevBest = Number(localStorage.getItem(bestKey) || 0);
         if (this.score > prevBest) localStorage.setItem(bestKey, String(this.score));
-        this.statusElement.textContent = `Shadow Jumper Complete! ${stars}`;
-        this.showResult("Shadow World Conquered!", `Final Score: ${this.score} (${stars}) · Best: ${Math.max(this.score, prevBest)}`);
+        localStorage.setItem("shadowJumper_gameCompleted", "true");
+        this.statusElement.textContent = `Grand Victory! All 5 Levels Conquered! ${stars}`;
+        this.showResult("Grand Victory!", `Final Score: ${this.score} (${stars}) · Best: ${Math.max(this.score, prevBest)} · All 5 Levels Mastered!`);
       }
     }
 
