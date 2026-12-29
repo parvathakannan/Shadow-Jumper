@@ -1,6 +1,6 @@
 import { CONFIG } from "./config.js";
-import { resolvePlatformCollisions, stepPlayer } from "./physics.js";
 import { WorldRenderer } from "./graphics.js";
+import { Character, ShadowCharacter } from "./character.js";
 
 const platforms = [
   { x: 0, y: 810, width: 520, height: 90 },
@@ -29,21 +29,15 @@ export class Game {
 
   restart(resetDeaths = true) {
     if (resetDeaths) this.deaths = 0;
-    this.player = {
-      x: spawn.x,
-      y: spawn.y,
-      previousX: spawn.x,
-      previousY: spawn.y,
-      width: CONFIG.playerWidth,
-      height: CONFIG.playerHeight,
-      vx: 0,
-      vy: 0,
-      onGround: false,
-      coyoteTimer: 0,
-      jumpBufferTimer: 0,
-    };
+    if (!this.player) {
+      this.player = new Character(spawn.x, spawn.y);
+      this.shadow = new ShadowCharacter(700, 620);
+    } else {
+      this.player.reset(spawn.x, spawn.y);
+      this.shadow.reset();
+    }
     this.cameraX = 0;
-    this.statusElement.textContent = "Reach the far platform";
+    this.statusElement.textContent = "Reach the far platform — avoid the Shadow!";
   }
 
   resize() {
@@ -64,26 +58,22 @@ export class Game {
   update(dt) {
     this.renderer.update(dt);
     if (this.input.consumeRestart()) this.restart();
-    stepPlayer(this.player, this.input, dt);
-    resolvePlatformCollisions(this.player, platforms);
 
-    if (this.player.x < 0) {
-      this.player.x = 0;
-      this.player.vx = 0;
-    }
-    if (this.player.x + this.player.width > CONFIG.worldWidth) {
-      this.player.x = CONFIG.worldWidth - this.player.width;
-      this.player.vx = 0;
-    }
+    this.player.update(this.input, platforms, dt);
+    this.shadow.update(this.player, platforms, dt);
 
-    if (this.player.y > CONFIG.deathY) {
+    if (this.player.isFallen()) {
       this.deaths += 1;
       this.restart(false);
       this.statusElement.textContent = `Fell — attempt ${this.deaths + 1}`;
+    } else if (this.shadow.collidesWith(this.player)) {
+      this.deaths += 1;
+      this.restart(false);
+      this.statusElement.textContent = `Caught by Shadow — attempt ${this.deaths + 1}`;
     }
 
     if (this.player.x > CONFIG.worldWidth - 260) {
-      this.statusElement.textContent = "Phase 1 complete!";
+      this.statusElement.textContent = "Level complete!";
     }
 
     const targetCamera = Math.max(0, Math.min(
@@ -105,7 +95,8 @@ export class Game {
     for (const platform of platforms) this.renderer.drawPlatform(ctx, platform);
     this.renderer.drawParticles(ctx);
     this.renderer.drawGoal(ctx);
-    this.renderer.drawPlayer(ctx, this.player);
+    this.shadow.draw(ctx);
+    this.player.draw(ctx);
     ctx.restore();
 
     this.renderer.drawMist(ctx);
